@@ -51,8 +51,9 @@ class handler(BaseHTTPRequestHandler):
                 "usage": {
                     "method": "POST",
                     "content_type": "application/json",
-                    "body_content_example": {"filename": "SKILL.md", "content": "---\nname: demo\n---\n..."},
-                    "body_url_example": {"url": "https://raw.githubusercontent.com/<owner>/<repo>/main/SKILL.md"},
+                    "body_content_example": {"filename": "SKILL.md", "content": "---\nname: demo\n---\n...", "format": "json"},
+                    "body_url_example": {"url": "https://raw.githubusercontent.com/<owner>/<repo>/main/SKILL.md", "format": "sarif"},
+                    "formats": ["json", "sarif"],
                     "max_payload_bytes": MAX_PAYLOAD_BYTES,
                 },
             },
@@ -81,7 +82,10 @@ class handler(BaseHTTPRequestHandler):
                 raise ScanError(400, "Malformed JSON request body.", "invalid_json") from exc
 
             result = run_scan_payload(payload)
-            self._send_json(200, result)
+            if isinstance(result, dict) and result.get("version") == "2.1.0" and "$schema" in result:
+                self._send_json(200, result)
+            else:
+                self._send_json(200, result)
         except ScanError as exc:
             self._send_json(
                 exc.status,
