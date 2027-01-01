@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.vercel/
+_upstream_v480/
+.env*
+.DS_Store
